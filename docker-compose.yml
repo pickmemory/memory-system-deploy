@@ -69,8 +69,11 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - OLLAMA_BASE_URL=http://ollama:11434
+      - TRANSFORMERS_CACHE=/app/cache
+      - HF_HOME=/app/cache
     volumes:
       - ./memory-app:/app
+      - ./model-cache:/app/cache
     networks:
       - memory-network
     depends_on:

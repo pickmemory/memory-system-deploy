@@ -38,3 +38,7 @@ Thumbs.db
 # Environment
 .env
 .env.local
+
+# Model cache
+memory-app/cache/
+model-cache/

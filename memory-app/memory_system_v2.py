@@ -33,7 +33,27 @@ class VectorMemoryStore:
     def __init__(self, config: QdrantConfig):
         self.client = QdrantClient(host=config.host, port=config.port, check_compatibility=False)
         self.collection_name = config.collection_name
-        self._encoder = SentenceTransformer('all-MiniLM-L6-v2')
+        # Add retry logic for model loading
+        import time
+        import numpy as np
+        self._use_fallback = False
+        self._encoder = None
+
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                print(f"Loading sentence transformer model (attempt {attempt + 1}/{max_retries})...")
+                self._encoder = SentenceTransformer('all-MiniLM-L6-v2', cache_folder='/app/cache')
+                print("[OK] Model loaded successfully")
+                break
+            except Exception as e:
+                if attempt < max_retries - 1:
+                    print(f"[WARN] Failed to load model: {e}. Retrying in 5 seconds...")
+                    time.sleep(5)
+                else:
+                    print(f"[WARN] Failed to load model after {max_retries} attempts: {e}")
+                    print("[INFO] Using fallback embedding (hash-based)")
+                    self._use_fallback = True
 
     async def initialize(self):
         """Initialize Qdrant collection"""
@@ -51,7 +71,18 @@ class VectorMemoryStore:
 
     async def store(self, memory: Memory) -> str:
         """Store memory in vector store"""
-        embedding = self._encoder.encode(memory.text).tolist()
+        if self._use_fallback:
+            # Fallback: use hash-based embedding
+            import hashlib
+            import numpy as np
+            hash_obj = hashlib.sha256(memory.text.encode('utf-8'))
+            hash_bytes = hash_obj.digest()
+            # Create 384-dim vector from hash
+            embedding = np.frombuffer(hash_bytes, dtype=np.uint8)[:48]
+            embedding = np.repeat(embedding, 8)[:384].astype(np.float32) / 255.0
+            embedding = embedding.tolist()
+        else:
+            embedding = self._encoder.encode(memory.text).tolist()
         point_id = int(datetime.now().timestamp() * 1000000)
 
         point = PointStruct(
@@ -81,7 +112,17 @@ class VectorMemoryStore:
         session_filter: Optional[str] = None
     ) -> List[Dict[str, Any]]:
         """Semantic search for memories"""
-        query_embedding = self._encoder.encode(query).tolist()
+        if self._use_fallback:
+            # Fallback: use hash-based embedding
+            import hashlib
+            import numpy as np
+            hash_obj = hashlib.sha256(query.encode('utf-8'))
+            hash_bytes = hash_obj.digest()
+            query_embedding = np.frombuffer(hash_bytes, dtype=np.uint8)[:48]
+            query_embedding = np.repeat(query_embedding, 8)[:384].astype(np.float32) / 255.0
+            query_embedding = query_embedding.tolist()
+        else:
+            query_embedding = self._encoder.encode(query).tolist()
 
         # Build filter
         filter_conditions = {}
