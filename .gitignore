@@ -42,3 +42,12 @@ Thumbs.db
 # Model cache
 memory-app/cache/
 model-cache/
+
+# Temporary test files outside project
+/code/get_purchase_memories.py
+/code/test_retrieve.py
+/code/verify_api.py
+
+# Generated graph files
+*.dot
+*_mermaid.md
