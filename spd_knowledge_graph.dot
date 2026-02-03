@@ -1,0 +1,117 @@
+
+digraph SPD_Service_Purchase_Knowledge_Graph {
+    // 全局设置
+    rankdir=TB;
+    node [shape=box, style=filled, fontname="Microsoft YaHei"];
+    edge [fontname="Microsoft YaHei", fontsize=10];
+    
+    // 子图: 聚合根层
+    subgraph cluster_aggregate_roots {
+        label = "聚合根层 (Aggregate Root)";
+        style=filled;
+        color=lightgrey;
+        
+        ServicePurchaseProvisionalOrder [label="服务采购前置订单\n(ServicePurchaseProvisionalOrder)", fillcolor="#FFD700"];
+        ServicePurchase [label="服务采购订单\n(ServicePurchase)", fillcolor="#FFD700"];
+    }
+    
+    // 子图: 实体层
+    subgraph cluster_entities {
+        label = "实体层 (Entity)";
+        style=filled;
+        color=lightblue;
+        
+        ProvisionalOrderDetail [label="前置订单明细\n(ProvisionalOrderDetail)"];
+        ProvisionalOrderProject [label="前置订单项目\n(ProvisionalOrderProject)"];
+        ProvisionalOrderCredit [label="关联应收单\n(ProvisionalOrderCredit)"];
+        ProvisionalOrderDebt [label="关联应付单\n(ProvisionalOrderDebt)"];
+        PurchaseDetail [label="采购订单明细\n(PurchaseDetail)"];
+    }
+    
+    // 子图: 值对象层
+    subgraph cluster_value_objects {
+        label = "值对象层 (Value Object)";
+        style=filled;
+        color=lightgreen;
+        
+        ServiceContract [label="服务合同\n(ServiceContract)"];
+        Project [label="项目\n(Project)"];
+        Agent [label="供应商\n(Agent)"];
+        Consignee [label="收货公司\n(Consignee)"];
+        Customer [label="客户\n(Customer)"];
+        Company [label="公司\n(Company)"];
+    }
+    
+    // 子图: 业务概念层
+    subgraph cluster_business_concepts {
+        label = "业务概念层 (Business Concepts)";
+        style=filled;
+        color=lightpink;
+        
+        OrderTransformationProcess [label="订单转换流程\n(OrderTransformationProcess)"];
+        ProvisionalOrderStatus [label="前置订单状态\n(ProvisionalOrderStatus)"];
+        ServiceItemType [label="服务项类型\n(ServiceItemType)"];
+        ValidationRules [label="验证规则\n(ValidationRules)"];
+    }
+    
+    // 子图: 架构模式层
+    subgraph cluster_architecture {
+        label = "架构模式层 (Architectural Patterns)";
+        style=filled;
+        color=lavender;
+        
+        DDDArch [label="DDD 架构\n(DDDArchitecture)"];
+        CleanArch [label="Clean Architecture\n(CleanArchitecture)"];
+    }
+    
+    // ========== 聚合根关系 ==========
+    ServicePurchaseProvisionalOrder -> ServicePurchase [label="转换\n(TRANSFORMS_TO)", color=red, penwidth=2];
+    ServicePurchase -> ServicePurchaseProvisionalOrder [label="派生自\n(DERIVED_FROM)", style=dashed];
+    
+    // ========== 前置订单聚合 ==========
+    ServicePurchaseProvisionalOrder -> ProvisionalOrderDetail [label="包含\n(HAS_AGGREGATE)"];
+    ServicePurchaseProvisionalOrder -> ProvisionalOrderProject [label="包含\n(HAS_AGGREGATE)"];
+    ServicePurchaseProvisionalOrder -> ProvisionalOrderCredit [label="关联\n(HAS_ASSOCIATION)", style=dashed];
+    ServicePurchaseProvisionalOrder -> ProvisionalOrderDebt [label="关联\n(HAS_ASSOCIATION)", style=dashed];
+    
+    // ========== 服务采购订单聚合 ==========
+    ServicePurchase -> PurchaseDetail [label="包含\n(HAS_AGGREGATE)"];
+    
+    // ========== 值对象关系 ==========
+    ProvisionalOrderDetail -> ServiceContract [label="附加\n(ATTACHED_TO)", style=dotted];
+    ProvisionalOrderProject -> Project [label="关联\n(ASSOCIATED_WITH)", style=dotted];
+    ServicePurchase -> Agent [label="供应\n(SUPPLIED_BY)", style=dotted];
+    ServicePurchase -> Consignee [label="接收\n(RECEIVES)", style=dotted];
+    ServicePurchase -> Customer [label="归属\n(BELONGS_TO_CUSTOMER)", style=dotted];
+    ServicePurchase -> Company [label="归属\n(BELONGS_TO_COMPANY)", style=dotted];
+    
+    // ========== 应收应付关系 ==========
+    ProvisionalOrderCredit -> Customer [label="应收自\n(RECEIVABLE_FROM)", style=dotted];
+    ProvisionalOrderDebt -> Agent [label="应付给\n(PAYABLE_TO)", style=dotted];
+    
+    // ========== 项目生成关系 ==========
+    ProvisionalOrderProject -> ServicePurchase [label="生成\n(GENERATES)", color=blue];
+    
+    // ========== 业务流程关系 ==========
+    OrderTransformationProcess -> ServicePurchaseProvisionalOrder [label="开始于\n(STARTS_WITH)", style=dashed];
+    OrderTransformationProcess -> ServicePurchase [label="结束于\n(ENDS_WITH)", style=dashed];
+    ProvisionalOrderStatus -> ServicePurchaseProvisionalOrder [label="应用于\n(APPLIES_TO)", style=dashed];
+    ServiceItemType -> ServicePurchase [label="分类\n(CATEGORIZES)", style=dashed];
+    ValidationRules -> PurchaseDetail [label="验证\n(VALIDATES)", style=dashed];
+    
+    // ========== 架构关系 ==========
+    DDDArch -> ServicePurchaseProvisionalOrder [label="治理\n(GOVERNS)", style=dashed, color=purple];
+    DDDArch -> ServicePurchase [label="治理\n(GOVERNS)", style=dashed, color=purple];
+    CleanArch -> ServicePurchase [label="组织\n(ORGANIZES)", style=dashed, color=purple];
+    
+    // ========== 图例 ==========
+    subgraph cluster_legend {
+        label = "图例";
+        rankdir=LR;
+        node [shape=note, style=filled];
+        
+        Legend1 [label="实线: 强关系", fillcolor=white];
+        Legend2 [label="虚线: 弱关系", fillcolor=white];
+        Legend3 [label="点线: 值对象关系", fillcolor=white];
+    }
+}

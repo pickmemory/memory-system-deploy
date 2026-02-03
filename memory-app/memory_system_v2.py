@@ -77,9 +77,10 @@ class VectorMemoryStore:
             import numpy as np
             hash_obj = hashlib.sha256(memory.text.encode('utf-8'))
             hash_bytes = hash_obj.digest()
-            # Create 384-dim vector from hash
-            embedding = np.frombuffer(hash_bytes, dtype=np.uint8)[:48]
-            embedding = np.repeat(embedding, 8)[:384].astype(np.float32) / 255.0
+            # Create 384-dim vector from hash (SHA256 = 32 bytes, need to repeat 12 times to get 384)
+            embedding = np.frombuffer(hash_bytes, dtype=np.uint8)
+            # Repeat the 32-byte hash 12 times to get exactly 384 dimensions (32 * 12 = 384)
+            embedding = np.tile(embedding, 12)[:384].astype(np.float32) / 255.0
             embedding = embedding.tolist()
         else:
             embedding = self._encoder.encode(memory.text).tolist()
@@ -118,8 +119,10 @@ class VectorMemoryStore:
             import numpy as np
             hash_obj = hashlib.sha256(query.encode('utf-8'))
             hash_bytes = hash_obj.digest()
-            query_embedding = np.frombuffer(hash_bytes, dtype=np.uint8)[:48]
-            query_embedding = np.repeat(query_embedding, 8)[:384].astype(np.float32) / 255.0
+            # Create 384-dim vector from hash (SHA256 = 32 bytes, need to repeat 12 times to get 384)
+            query_embedding = np.frombuffer(hash_bytes, dtype=np.uint8)
+            # Repeat the 32-byte hash 12 times to get exactly 384 dimensions (32 * 12 = 384)
+            query_embedding = np.tile(query_embedding, 12)[:384].astype(np.float32) / 255.0
             query_embedding = query_embedding.tolist()
         else:
             query_embedding = self._encoder.encode(query).tolist()
