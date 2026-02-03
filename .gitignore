@@ -1,0 +1,40 @@
+# Data directories
+neo4j-data/
+ollama-data/
+qdrant-data/
+redis-data/
+
+# Logs
+*.log
+build.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.pid
+*.seed
+*.pid.lock
+
+# Environment
+.env
+.env.local
